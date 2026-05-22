@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<title>Rechnungs-Tool · Ria's Color Labs</title>
+<link rel="stylesheet" href="colors_and_type.css"/>
+<style>
+  :root{
+    --paper:#fbf8f4;
+    --ink:#161a1d;
+    --hairline:#d8d3cb;
+  }
+  html,body{
+    background:#e9e5df; margin:0;
+    font-family:var(--font-body); color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  body{ padding:96px 20px 80px; display:flex; justify-content:center; }
+
+  /* ---------- Action bar (off-print) ---------- */
+  .actionbar{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    background:var(--dark); color:var(--light);
+    padding:10px 20px;
+    display:flex; align-items:center; gap:12px;
+    font-size:13px;
+    box-shadow:0 2px 12px rgba(0,0,0,.18);
+  }
+  .actionbar .brand{
+    font-family:var(--font-display); font-size:18px; letter-spacing:.02em;
+    margin-right:8px;
+  }
+  .actionbar .brand .red{ color:var(--crimson); }
+  .actionbar .hint{
+    color:rgba(255,255,255,.6); font-size:11.5px;
+    margin-left:auto; margin-right:8px;
+  }
+  .actionbar button{
+    font:inherit; font-size:12px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase;
+    border:1px solid rgba(255,255,255,.25);
+    background:transparent; color:var(--light);
+    padding:8px 14px; border-radius:var(--radius-md);
+    cursor:pointer;
+  }
+  .actionbar button:hover{ background:rgba(255,255,255,.08); }
+  .actionbar button.primary{
+    background:var(--crimson); border-color:var(--crimson);
+  }
+  .actionbar button.primary:hover{ background:var(--crimson-hover); }
+  .actionbar button.danger:hover{ background:rgba(164,22,26,.25); border-color:var(--crimson); }
+
+  /* ---------- Sheet ---------- */
+  .sheet{
+    width:794px; min-height:1123px;
+    background:var(--paper);
+    padding:64px 72px 56px;
+    box-shadow:0 1px 3px rgba(0,0,0,.08),0 24px 60px rgba(0,0,0,.12);
+    position:relative;
+    display:flex; flex-direction:column;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* editable affordance */
+  [contenteditable="true"]{
+    outline:none;
+    transition: background .12s, box-shadow .12s;
+    border-radius:2px;
+  }
+  [contenteditable="true"]:hover{
+    background:rgba(164,22,26,.06);
+    box-shadow:0 0 0 2px rgba(164,22,26,.06);
+  }
+  [contenteditable="true"]:focus{
+    background:rgba(255,238,180,.55);
+    box-shadow:0 0 0 2px rgba(227,143,20,.55);
+  }
+  [contenteditable="true"]:empty::before{
+    content: attr(data-placeholder);
+    color: var(--neutral-400);
+  }
+
+  /* ---------- Header ---------- */
+  .header{ display:flex; justify-content:space-between; align-items:flex-start; gap:32px; }
+  .brandmark .word{
+    font-family:var(--font-display); font-size:34px; line-height:.9;
+    letter-spacing:.01em; color:var(--ink);
+  }
+  .brandmark .word .red{ color:var(--crimson); }
+  .brandmark .tag{
+    font-size:10px; font-weight:700; letter-spacing:.28em;
+    text-transform:uppercase; color:var(--neutral-500); margin-top:6px;
+  }
+  .absender{ text-align:right; font-size:10.5px; line-height:1.55; }
+  .absender .name{ font-weight:700; }
+  .absender .muted{ color:var(--neutral-500); }
+  .absender > div{ min-height:1em; }
+
+  .returnline{
+    margin-top:56px; font-size:9px; color:var(--neutral-500);
+    border-bottom:.5px solid var(--neutral-500); padding-bottom:4px;
+    letter-spacing:.04em; width:320px;
+  }
+
+  /* ---------- Address + meta ---------- */
+  .addr-meta{
+    margin-top:8px; display:grid;
+    grid-template-columns:1fr 280px; gap:48px; align-items:start;
+  }
+  .empfaenger{ font-size:13px; line-height:1.55; }
+  .empfaenger .label{
+    font-size:10px; font-weight:700; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--neutral-500); margin-bottom:8px;
+  }
+  .empfaenger .name{ font-weight:700; font-size:14px; }
+  .empfaenger > div{ min-height:1em; }
+
+  .meta{
+    border-top:2px solid var(--ink); border-bottom:2px solid var(--ink);
+    padding:14px 0; display:grid;
+    grid-template-columns:1fr auto; row-gap:6px; column-gap:24px;
+    font-size:12px;
+  }
+  .meta .k{
+    color:var(--neutral-500); font-weight:700; text-transform:uppercase;
+    letter-spacing:.14em; font-size:10px; align-self:center;
+  }
+  .meta .v{ font-weight:500; text-align:right; }
+  .meta .v.strong{ font-weight:700; }
+  .meta .v.crimson{ color:var(--crimson); font-weight:700; }
+
+  /* ---------- Title ---------- */
+  .title-row{
+    margin-top:44px; display:flex; align-items:baseline;
+    justify-content:space-between; gap:24px;
+  }
+  .title{
+    font-family:var(--font-display); font-size:88px; line-height:.85;
+    color:var(--ink); letter-spacing:.005em;
+  }
+  .subject{ font-size:13px; max-width:320px; text-align:right; line-height:1.5; }
+  .subject .label{
+    font-size:10px; font-weight:700; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--neutral-500); margin-bottom:4px;
+  }
+
+  .greeting{ margin-top:28px; font-size:13px; line-height:1.6; max-width:560px; }
+
+  /* ---------- Items table ---------- */
+  table.items{
+    width:100%; border-collapse:collapse; margin-top:24px; font-size:12.5px;
+    table-layout: fixed;
+  }
+  table.items thead th{
+    text-align:left; font-size:10px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.18em; color:var(--neutral-500);
+    border-bottom:2px solid var(--ink); padding:10px 8px;
+  }
+  table.items thead th.num{ text-align:right; }
+  table.items tbody td{
+    padding:14px 8px; border-bottom:1px solid var(--hairline);
+    vertical-align:top; line-height:1.5; word-wrap:break-word;
+  }
+  table.items tbody td.num{ text-align:right; white-space:nowrap; }
+  table.items .pos{ color:var(--neutral-500); }
+  table.items .desc .title-line{ font-weight:700; }
+  table.items .desc .sub{ color:var(--neutral-500); font-size:11.5px; margin-top:2px; }
+  table.items col.c-pos { width:44px; }
+  table.items col.c-desc{ width:auto; }
+  table.items col.c-qty { width:64px; }
+  table.items col.c-unit{ width:96px; }
+  table.items col.c-tax { width:54px; }
+  table.items col.c-sum { width:96px; }
+  table.items col.c-del { width:22px; }
+
+  /* delete row button */
+  .del-btn{
+    width:18px; height:18px; border-radius:50%;
+    border:1px solid var(--hairline); background:var(--paper);
+    color:var(--neutral-400); font-size:11px; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; transition:opacity .15s, color .15s, border-color .15s;
+    margin-top:2px;
+  }
+  table.items tbody tr:hover .del-btn{ opacity:1; }
+  .del-btn:hover{ color:var(--crimson); border-color:var(--crimson); }
+
+  .add-row{
+    margin-top:10px;
+    font:inherit; font-size:11px; font-weight:700; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--neutral-500);
+    background:transparent; border:1px dashed var(--hairline);
+    padding:8px 12px; cursor:pointer; border-radius:4px;
+  }
+  .add-row:hover{ color:var(--crimson); border-color:var(--crimson); }
+
+  /* ---------- Totals ---------- */
+  .totals-wrap{ display:flex; justify-content:flex-end; margin-top:18px; }
+  .totals{ width:340px; font-size:12.5px; }
+  .totals .row{ display:flex; justify-content:space-between; padding:6px 8px; }
+  .totals .row .k{ color:var(--neutral-500); }
+  .totals .grand{
+    margin-top:6px; border-top:2px solid var(--ink);
+    border-bottom:6px double var(--ink);
+    padding:14px 8px; display:flex; justify-content:space-between; align-items:baseline;
+  }
+  .totals .grand .k{
+    font-family:var(--font-display); font-size:22px; letter-spacing:.02em;
+  }
+  .totals .grand .v{
+    font-family:var(--font-display); font-size:30px; color:var(--crimson); line-height:1;
+  }
+
+  /* tax-rate editable chip */
+  .tax-rate{ display:inline-block; min-width:1ch; }
+
+  /* ---------- Pay note + footer ---------- */
+  .pay-note{
+    margin-top:28px; padding:16px 20px;
+    background:rgba(22,26,29,.04); border-left:3px solid var(--ink);
+    font-size:12px; line-height:1.55;
+  }
+  .footer{
+    margin-top:auto; padding-top:28px;
+    border-top:1px solid var(--hairline);
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px;
+    font-size:10px; line-height:1.55; color:var(--neutral-700);
+  }
+  .footer .col .h{
+    font-size:9px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.22em; color:var(--neutral-500); margin-bottom:6px;
+  }
+  .footer .col .row-kv{ display:flex; justify-content:space-between; gap:8px; }
+  .footer .col .row-kv .k{ color:var(--neutral-500); }
+  .footer .col > div{ min-height:1em; }
+
+  .page-num{
+    position:absolute; right:72px; bottom:24px;
+    font-size:9px; color:var(--neutral-500);
+    letter-spacing:.14em; text-transform:uppercase;
+  }
+
+  /* ---------- Print ---------- */
+  @page{ size:A4; margin:0; }
+  @media print{
+    html,body{ background:white; }
+    body{ padding:0; }
+    .sheet{ box-shadow:none; }
+    .actionbar, .add-row, .del-btn{ display:none !important; }
+    [contenteditable="true"]:hover, [contenteditable="true"]:focus{
+      background:transparent !important; box-shadow:none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ====== Action bar (nicht im Druck) ====== -->
+<div class="actionbar">
+  <div class="brand">RIA'S <span class="red">COLOR</span> LABS</div>
+  <button id="btn-print" class="primary">Drucken / PDF</button>
+  <button id="btn-add">+ Position</button>
+  <button id="btn-reset" class="danger">Zurücksetzen</button>
+  <div class="hint">Felder direkt anklicken zum Bearbeiten · wird automatisch lokal gespeichert</div>
+</div>
+
+<!-- ====== Sheet ====== -->
+<article class="sheet" id="sheet">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brandmark">
+      <div class="word" contenteditable="true">RIA'S <span class="red">COLOR</span> LABS</div>
+      <div class="tag" contenteditable="true">Anime · Attitude · All Yours</div>
+    </div>
+    <div class="absender">
+      <div class="name" contenteditable="true">Ria Sumeragi e.K.</div>
+      <div contenteditable="true">Färberstraße 14 · 50678 Köln</div>
+      <div class="muted" contenteditable="true">+49 221 9988 4400 · hallo@rias-colorlabs.de</div>
+      <div class="muted" contenteditable="true">rias-colorlabs.de</div>
+    </div>
+  </header>
+
+  <div class="returnline" contenteditable="true">Ria's Color Labs · Färberstraße 14 · 50678 Köln</div>
+
+  <!-- ADDRESS + META -->
+  <section class="addr-meta">
+    <div class="empfaenger">
+      <div class="label">Rechnung an</div>
+      <div class="name" contenteditable="true" data-placeholder="Firmenname">Atelier Mondlicht GmbH</div>
+      <div contenteditable="true" data-placeholder="Ansprechpartner:in">z. Hd. Frau Lina Brandtner</div>
+      <div contenteditable="true" data-placeholder="Straße &amp; Hausnummer">Schanzenstraße 27</div>
+      <div contenteditable="true" data-placeholder="PLZ Ort">20357 Hamburg</div>
+      <div style="margin-top:8px; color:var(--neutral-500);" contenteditable="true">USt-IdNr. DE 312 884 091</div>
+    </div>
+
+    <div class="meta">
+      <div class="k">Rechnungs-Nr.</div>
+      <div class="v crimson" contenteditable="true">2026-0418</div>
+
+      <div class="k">Rechnungsdatum</div>
+      <div class="v" contenteditable="true">22.05.2026</div>
+
+      <div class="k">Leistungsdatum</div>
+      <div class="v" contenteditable="true">04.05. – 18.05.2026</div>
+
+      <div class="k">Kunden-Nr.</div>
+      <div class="v" contenteditable="true">K-00412</div>
+
+      <div class="k">Fällig am</div>
+      <div class="v strong" contenteditable="true">05.06.2026</div>
+    </div>
+  </section>
+
+  <!-- TITLE -->
+  <div class="title-row">
+    <div class="title">RECHNUNG</div>
+    <div class="subject">
+      <div class="label">Betreff</div>
+      <div contenteditable="true">Kollektion „Twilight Threads" — Stoffveredelung &amp; Farbentwicklung Frühjahr/Sommer 2026</div>
+    </div>
+  </div>
+
+  <p class="greeting" contenteditable="true">
+    Sehr geehrte Frau Brandtner, vielen Dank für Ihren Auftrag. Wir erlauben uns, Ihnen für die erbrachten Leistungen wie folgt zu berechnen:
+  </p>
+
+  <!-- ITEMS -->
+  <table class="items" id="items">
+    <colgroup>
+      <col class="c-pos"/>
+      <col class="c-desc"/>
+      <col class="c-qty"/>
+      <col class="c-unit"/>
+      <col class="c-tax"/>
+      <col class="c-sum"/>
+      <col class="c-del"/>
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Pos.</th>
+        <th>Leistung</th>
+        <th class="num">Menge</th>
+        <th class="num">Einzelpreis</th>
+        <th class="num">USt.</th>
+        <th class="num">Gesamt</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="items-body"><!-- rendered by JS --></tbody>
+  </table>
+
+  <button class="add-row" id="btn-add-inline">+ Position hinzufügen</button>
+
+  <!-- TOTALS -->
+  <div class="totals-wrap">
+    <div class="totals">
+      <div class="row">
+        <div class="k">Zwischensumme netto</div>
+        <div class="v" id="t-net">0,00&nbsp;€</div>
+      </div>
+      <div class="row" id="row-tax">
+        <div class="k">zzgl. USt. <span id="t-tax-rate">19</span>&nbsp;%</div>
+        <div class="v" id="t-tax">0,00&nbsp;€</div>
+      </div>
+      <div class="grand">
+        <div class="k">Gesamt</div>
+        <div class="v" id="t-grand">0,00&nbsp;€</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAY NOTE -->
+  <div class="pay-note" contenteditable="true">
+    Bitte überweisen Sie den Gesamtbetrag bis zum oben genannten Fälligkeitsdatum ohne Abzug auf das unten genannte Konto. Geben Sie als Verwendungszweck die Rechnungsnummer an. Wir bedanken uns herzlich für die Zusammenarbeit.
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="col">
+      <div class="h">Bankverbindung</div>
+      <div contenteditable="true">Sparkasse KölnBonn</div>
+      <div contenteditable="true">IBAN&nbsp; DE89&nbsp;3705&nbsp;0198&nbsp;0001&nbsp;4422&nbsp;87</div>
+      <div contenteditable="true">BIC&nbsp;&nbsp;&nbsp; COLSDE33XXX</div>
+      <div contenteditable="true">Kontoinhaberin&nbsp; Ria Sumeragi e.K.</div>
+    </div>
+    <div class="col">
+      <div class="h">Unternehmen</div>
+      <div contenteditable="true">Ria Sumeragi e.K.</div>
+      <div contenteditable="true">Färberstraße 14, 50678 Köln</div>
+      <div contenteditable="true">Amtsgericht Köln · HRA 28 441</div>
+      <div contenteditable="true">Inhaberin: Ria Sumeragi</div>
+    </div>
+    <div class="col">
+      <div class="h">Steuer</div>
+      <div class="row-kv"><span class="k">Steuer-Nr.</span><span contenteditable="true">217/5841/0099</span></div>
+      <div class="row-kv"><span class="k">USt-IdNr.</span><span contenteditable="true">DE 327 661 408</span></div>
+      <div class="row-kv"><span class="k">Gerichtsstand</span><span contenteditable="true">Köln</span></div>
+      <div class="row-kv"><span class="k">Zahlungsziel</span><span contenteditable="true">14 Tage netto</span></div>
+    </div>
+  </footer>
+
+  <div class="page-num" id="page-num">Seite 1 / 1 · Rechnung 2026-0418</div>
+</article>
+
+<script>
+/* ============================================================
+   Rechnungs-Tool — Logik
+   - Positionen werden aus state.items gerendert
+   - Beträge, Mengen, Steuersatz parsen "de-DE"
+   - Summen rechnen live
+   - Alles speichert in localStorage
+   ============================================================ */
+
+const STORAGE_KEY = 'rias-rechnung-v1';
+
+const defaultItems = [
+  { title:'Farbentwicklung „Crimson Halftone"',
+    sub:'Custom-Rezeptur reaktive Färbung, inkl. 6 Andrucke auf Baumwolle & Viskose',
+    qty:'1', unit:'1.480,00 €', tax:'19' },
+  { title:'Stoffveredelung Baumwoll-Twill',
+    sub:'Reaktivfärbung inkl. Fixierung & Waschechtheit ISO 105-C06',
+    qty:'240 m', unit:'18,50 €', tax:'19' },
+  { title:'Stoffveredelung Viskose-Satin',
+    sub:'Säurefärbung, zwei-Ton-Gradient, manuelle Maskierung',
+    qty:'160 m', unit:'24,00 €', tax:'19' },
+  { title:'Musterbuch & Farbkarte',
+    sub:'12 finale Farbtöne, Hardcover A5, 2 Exemplare',
+    qty:'2', unit:'220,00 €', tax:'19' },
+  { title:'Projektabstimmung & Beratung',
+    sub:'Vor-Ort-Termin Hamburg, 1 Tag · Reise- und Vorbereitungszeit',
+    qty:'8 h', unit:'95,00 €', tax:'19' }
+];
+
+let state = { items: defaultItems.map(x => ({...x})) };
+
+/* ---- Number helpers (de-DE) ---- */
+function parseNum(str){
+  if (str == null) return 0;
+  // grab the first numeric token, strip everything else, normalize de-DE
+  const m = String(str).match(/-?[\d.\s]*,?\d*/);
+  if (!m) return 0;
+  let s = m[0].replace(/\s/g,'').replace(/\./g,'').replace(',', '.');
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+function fmtEUR(n){
+  return n.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2}) + '\u00A0€';
+}
+
+/* ---- Render ---- */
+const tbody = document.getElementById('items-body');
+
+function render(){
+  tbody.innerHTML = '';
+  state.items.forEach((it, i) => {
+    const tr = document.createElement('tr');
+    tr.dataset.idx = i;
+    tr.innerHTML = `
+      <td class="pos">${String(i+1).padStart(2,'0')}</td>
+      <td class="desc">
+        <div class="title-line" contenteditable="true" data-field="title" data-placeholder="Bezeichnung der Leistung">${escapeHTML(it.title)}</div>
+        <div class="sub" contenteditable="true" data-field="sub" data-placeholder="Beschreibung (optional)">${escapeHTML(it.sub)}</div>
+      </td>
+      <td class="num" contenteditable="true" data-field="qty">${escapeHTML(it.qty)}</td>
+      <td class="num" contenteditable="true" data-field="unit">${escapeHTML(it.unit)}</td>
+      <td class="num"><span contenteditable="true" data-field="tax" class="tax-rate">${escapeHTML(it.tax)}</span>&nbsp;%</td>
+      <td class="num" data-field="sum">${fmtEUR(parseNum(it.qty) * parseNum(it.unit))}</td>
+      <td><button class="del-btn" title="Position löschen" aria-label="Löschen">×</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  recalc();
+}
+
+function escapeHTML(s){
+  return String(s ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---- Recalculate totals ---- */
+function recalc(){
+  let net = 0, tax = 0;
+  let primaryRate = null;
+  state.items.forEach((it, i) => {
+    const q = parseNum(it.qty);
+    const u = parseNum(it.unit);
+    const r = parseNum(it.tax);
+    const line = q * u;
+    net += line;
+    tax += line * (r/100);
+    if (primaryRate === null) primaryRate = r;
+    const row = tbody.querySelector(`tr[data-idx="${i}"] [data-field="sum"]`);
+    if (row) row.textContent = fmtEUR(line);
+  });
+  document.getElementById('t-net').textContent = fmtEUR(net);
+  document.getElementById('t-tax').textContent = fmtEUR(tax);
+  document.getElementById('t-grand').textContent = fmtEUR(net + tax);
+  document.getElementById('t-tax-rate').textContent =
+    (primaryRate !== null ? String(primaryRate).replace('.', ',') : '19');
+  // Seite/Nr footer aus dem Feld oben spiegeln
+  const nr = document.querySelector('.meta .v.crimson')?.textContent.trim() || '';
+  document.getElementById('page-num').textContent =
+    `Seite 1 / 1${nr ? ' · Rechnung ' + nr : ''}`;
+}
+
+/* ---- Event wiring ---- */
+tbody.addEventListener('input', e => {
+  const td = e.target.closest('[data-field]');
+  if (!td) return;
+  const tr = e.target.closest('tr');
+  const idx = +tr.dataset.idx;
+  const field = td.dataset.field;
+  state.items[idx][field] = td.innerText.trim();
+  recalc();
+  save();
+});
+tbody.addEventListener('click', e => {
+  if (e.target.classList.contains('del-btn')){
+    const tr = e.target.closest('tr');
+    const idx = +tr.dataset.idx;
+    state.items.splice(idx, 1);
+    if (state.items.length === 0){
+      state.items.push({ title:'', sub:'', qty:'1', unit:'0,00 €', tax:'19' });
+    }
+    render(); save();
+  }
+});
+
+document.addEventListener('input', e => {
+  // any other contenteditable change -> save (but skip table, handled above)
+  if (!e.target.matches('[contenteditable="true"]')) return;
+  if (e.target.closest('#items')) return;
+  save();
+  // keep page-num footer in sync with invoice-nr field
+  if (e.target.closest('.meta')) recalc();
+});
+
+function addItem(){
+  state.items.push({ title:'Neue Position', sub:'', qty:'1', unit:'0,00 €', tax:'19' });
+  render(); save();
+}
+document.getElementById('btn-add').addEventListener('click', addItem);
+document.getElementById('btn-add-inline').addEventListener('click', addItem);
+
+document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  if (!confirm('Alle Eingaben verwerfen und Beispiel-Rechnung wiederherstellen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+});
+
+/* ---- Persistence ---- */
+function save(){
+  const snapshot = { items: state.items, html: {} };
+  document.querySelectorAll('.sheet [contenteditable="true"]').forEach(el => {
+    // skip table (positions are in state.items)
+    if (el.closest('#items')) return;
+    if (!el.id) el.id = '_ce_' + Math.random().toString(36).slice(2,9);
+    snapshot.html[el.id] = el.innerHTML;
+  });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch(e){}
+}
+function load(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const snap = JSON.parse(raw);
+    if (Array.isArray(snap.items)) state.items = snap.items;
+    if (snap.html){
+      // assign stable ids to contenteditables first (top-level fields only)
+      document.querySelectorAll('.sheet [contenteditable="true"]').forEach(el => {
+        if (el.closest('#items')) return;
+      });
+      Object.entries(snap.html).forEach(([id, html]) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+    }
+  } catch(e){}
+}
+
+load();
+render();
+</script>
+
+</body>
+</html>

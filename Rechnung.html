@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<title>Rechnung · Ria's Color Labs</title>
+<link rel="stylesheet" href="colors_and_type.css"/>
+<style>
+  :root {
+    --paper: #fbf8f4;
+    --ink:   #161a1d;
+    --hairline: #d8d3cb;
+  }
+  html, body {
+    background: #e9e5df;
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px 80px;
+  }
+
+  /* A4 sheet 210 × 297 mm @ 96dpi ≈ 794 × 1123 px */
+  .sheet {
+    width: 794px;
+    min-height: 1123px;
+    background: var(--paper);
+    padding: 64px 72px 56px;
+    box-shadow:
+      0 1px 3px rgba(0,0,0,.08),
+      0 24px 60px rgba(0,0,0,.12);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Header ---------- */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 32px;
+  }
+  .brandmark {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .brandmark .word {
+    font-family: var(--font-display);
+    font-size: 34px;
+    line-height: .9;
+    letter-spacing: .01em;
+    color: var(--ink);
+  }
+  .brandmark .word .red { color: var(--crimson); }
+  .brandmark .tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: var(--neutral-500);
+    margin-top: 6px;
+  }
+
+  .absender {
+    text-align: right;
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .absender .name { font-weight: 700; }
+  .absender .muted { color: var(--neutral-500); }
+
+  /* tiny return address line above empfaenger */
+  .returnline {
+    margin-top: 56px;
+    font-size: 9px;
+    color: var(--neutral-500);
+    border-bottom: .5px solid var(--neutral-500);
+    padding-bottom: 4px;
+    letter-spacing: .04em;
+    width: 320px;
+  }
+
+  /* ---------- Adress + Meta block ---------- */
+  .addr-meta {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 48px;
+    align-items: start;
+  }
+  .empfaenger {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .empfaenger .label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--neutral-500);
+    margin-bottom: 8px;
+  }
+  .empfaenger .name { font-weight: 700; font-size: 14px; }
+
+  .meta {
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding: 14px 0 14px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 6px;
+    column-gap: 24px;
+    font-size: 12px;
+  }
+  .meta .k {
+    color: var(--neutral-500);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    font-size: 10px;
+    align-self: center;
+  }
+  .meta .v { font-weight: 500; text-align: right; }
+  .meta .v.strong { font-weight: 700; }
+  .meta .v.crimson { color: var(--crimson); font-weight: 700; }
+
+  /* ---------- Title ---------- */
+  .title-row {
+    margin-top: 44px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-size: 88px;
+    line-height: .85;
+    color: var(--ink);
+    letter-spacing: .005em;
+  }
+  .subject {
+    font-size: 13px;
+    max-width: 320px;
+    text-align: right;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .subject .label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--neutral-500);
+    margin-bottom: 4px;
+  }
+
+  .greeting {
+    margin-top: 28px;
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 560px;
+  }
+
+  /* ---------- Items table ---------- */
+  table.items {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 24px;
+    font-size: 12.5px;
+  }
+  table.items thead th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .18em;
+    color: var(--neutral-500);
+    border-bottom: 2px solid var(--ink);
+    padding: 10px 8px;
+  }
+  table.items thead th.num { text-align: right; }
+  table.items tbody td {
+    padding: 14px 8px;
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  table.items tbody td.num { text-align: right; white-space: nowrap; }
+  table.items .pos { color: var(--neutral-500); width: 36px; }
+  table.items .desc .title-line { font-weight: 700; }
+  table.items .desc .sub {
+    color: var(--neutral-500);
+    font-size: 11.5px;
+    margin-top: 2px;
+  }
+  table.items col.c-pos  { width: 44px; }
+  table.items col.c-qty  { width: 70px; }
+  table.items col.c-unit { width: 110px; }
+  table.items col.c-tax  { width: 60px; }
+  table.items col.c-sum  { width: 110px; }
+
+  /* ---------- Totals ---------- */
+  .totals-wrap {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+  }
+  .totals {
+    width: 340px;
+    font-size: 12.5px;
+  }
+  .totals .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 8px;
+  }
+  .totals .row .k { color: var(--neutral-500); }
+  .totals .row .v { font-variant-numeric: tabular-nums; }
+  .totals .rule { border-top: 1px solid var(--hairline); }
+  .totals .grand {
+    margin-top: 6px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 6px double var(--ink);
+    padding: 14px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .totals .grand .k {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--ink);
+    letter-spacing: .02em;
+  }
+  .totals .grand .v {
+    font-family: var(--font-display);
+    font-size: 30px;
+    color: var(--crimson);
+    line-height: 1;
+  }
+
+  /* ---------- Payment note ---------- */
+  .pay-note {
+    margin-top: 28px;
+    padding: 16px 20px;
+    background: rgba(22,26,29,.04);
+    border-left: 3px solid var(--ink);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .pay-note strong { font-weight: 700; }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    margin-top: auto;
+    padding-top: 28px;
+    border-top: 1px solid var(--hairline);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 28px;
+    font-size: 10px;
+    line-height: 1.55;
+    color: var(--neutral-700);
+  }
+  .footer .col .h {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    color: var(--neutral-500);
+    margin-bottom: 6px;
+  }
+  .footer .col .row-kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .footer .col .row-kv .k { color: var(--neutral-500); }
+
+  .page-num {
+    position: absolute;
+    right: 72px;
+    bottom: 24px;
+    font-size: 9px;
+    color: var(--neutral-500);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Print ---------- */
+  @page { size: A4; margin: 0; }
+  @media print {
+    html, body { background: white; }
+    body { padding: 0; }
+    .sheet { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<article class="sheet">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brandmark">
+      <div class="word">RIA'S <span class="red">COLOR</span> LABS</div>
+      <div class="tag">Anime · Attitude · All Yours</div>
+    </div>
+    <div class="absender">
+      <div class="name">Ria Sumeragi e.K.</div>
+      <div>Färberstraße 14 · 50678 Köln</div>
+      <div class="muted">+49 221 9988 4400 · hallo@rias-colorlabs.de</div>
+      <div class="muted">rias-colorlabs.de</div>
+    </div>
+  </header>
+
+  <!-- Return-address line -->
+  <div class="returnline">Ria's Color Labs · Färberstraße 14 · 50678 Köln</div>
+
+  <!-- ADDRESS + META -->
+  <section class="addr-meta">
+    <div class="empfaenger">
+      <div class="label">Rechnung an</div>
+      <div class="name">Atelier Mondlicht GmbH</div>
+      <div>z. Hd. Frau Lina Brandtner</div>
+      <div>Schanzenstraße 27</div>
+      <div>20357 Hamburg</div>
+      <div style="margin-top:8px; color: var(--neutral-500);">USt-IdNr. DE 312 884 091</div>
+    </div>
+
+    <div class="meta">
+      <div class="k">Rechnungs-Nr.</div>
+      <div class="v crimson">2026-0418</div>
+
+      <div class="k">Rechnungsdatum</div>
+      <div class="v">22.05.2026</div>
+
+      <div class="k">Leistungsdatum</div>
+      <div class="v">04.05. – 18.05.2026</div>
+
+      <div class="k">Kunden-Nr.</div>
+      <div class="v">K-00412</div>
+
+      <div class="k">Fällig am</div>
+      <div class="v strong">05.06.2026</div>
+    </div>
+  </section>
+
+  <!-- TITLE -->
+  <div class="title-row">
+    <div class="title">RECHNUNG</div>
+    <div class="subject">
+      <div class="label">Betreff</div>
+      Kollektion „Twilight Threads" — Stoffveredelung &amp; Farbentwicklung Frühjahr/Sommer 2026
+    </div>
+  </div>
+
+  <p class="greeting">
+    Sehr geehrte Frau Brandtner,<br/>
+    vielen Dank für Ihren Auftrag. Wir erlauben uns, Ihnen für die erbrachten Leistungen wie folgt zu berechnen:
+  </p>
+
+  <!-- ITEMS -->
+  <table class="items">
+    <colgroup>
+      <col class="c-pos"/>
+      <col/>
+      <col class="c-qty"/>
+      <col class="c-unit"/>
+      <col class="c-tax"/>
+      <col class="c-sum"/>
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Pos.</th>
+        <th>Leistung</th>
+        <th class="num">Menge</th>
+        <th class="num">Einzelpreis</th>
+        <th class="num">USt.</th>
+        <th class="num">Gesamt</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="pos">01</td>
+        <td class="desc">
+          <div class="title-line">Farbentwicklung „Crimson Halftone"</div>
+          <div class="sub">Custom-Rezeptur reaktive Färbung, inkl. 6 Andrucke auf Baumwolle &amp; Viskose</div>
+        </td>
+        <td class="num">1</td>
+        <td class="num">1.480,00&nbsp;€</td>
+        <td class="num">19 %</td>
+        <td class="num">1.480,00&nbsp;€</td>
+      </tr>
+      <tr>
+        <td class="pos">02</td>
+        <td class="desc">
+          <div class="title-line">Stoffveredelung Baumwoll-Twill</div>
+          <div class="sub">Reaktivfärbung inkl. Fixierung &amp; Waschechtheit ISO 105-C06</div>
+        </td>
+        <td class="num">240&nbsp;m</td>
+        <td class="num">18,50&nbsp;€</td>
+        <td class="num">19 %</td>
+        <td class="num">4.440,00&nbsp;€</td>
+      </tr>
+      <tr>
+        <td class="pos">03</td>
+        <td class="desc">
+          <div class="title-line">Stoffveredelung Viskose-Satin</div>
+          <div class="sub">Säurefärbung, zwei-Ton-Gradient, manuelle Maskierung</div>
+        </td>
+        <td class="num">160&nbsp;m</td>
+        <td class="num">24,00&nbsp;€</td>
+        <td class="num">19 %</td>
+        <td class="num">3.840,00&nbsp;€</td>
+      </tr>
+      <tr>
+        <td class="pos">04</td>
+        <td class="desc">
+          <div class="title-line">Musterbuch &amp; Farbkarte</div>
+          <div class="sub">12 finale Farbtöne, Hardcover A5, 2 Exemplare</div>
+        </td>
+        <td class="num">2</td>
+        <td class="num">220,00&nbsp;€</td>
+        <td class="num">19 %</td>
+        <td class="num">440,00&nbsp;€</td>
+      </tr>
+      <tr>
+        <td class="pos">05</td>
+        <td class="desc">
+          <div class="title-line">Projektabstimmung &amp; Beratung</div>
+          <div class="sub">Vor-Ort-Termin Hamburg, 1 Tag · Reise- und Vorbereitungszeit</div>
+        </td>
+        <td class="num">8&nbsp;h</td>
+        <td class="num">95,00&nbsp;€</td>
+        <td class="num">19 %</td>
+        <td class="num">760,00&nbsp;€</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- TOTALS -->
+  <div class="totals-wrap">
+    <div class="totals">
+      <div class="row">
+        <div class="k">Zwischensumme netto</div>
+        <div class="v">10.960,00&nbsp;€</div>
+      </div>
+      <div class="row">
+        <div class="k">zzgl. USt. 19 %</div>
+        <div class="v">2.082,40&nbsp;€</div>
+      </div>
+      <div class="grand">
+        <div class="k">Gesamt</div>
+        <div class="v">13.042,40&nbsp;€</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYMENT NOTE -->
+  <div class="pay-note">
+    Bitte überweisen Sie den Gesamtbetrag von <strong>13.042,40&nbsp;€</strong> bis zum
+    <strong>05.06.2026</strong> ohne Abzug auf das unten genannte Konto. Geben Sie als
+    Verwendungszweck die Rechnungsnummer <strong>2026-0418</strong> an. Bei Rückfragen erreichen
+    Sie uns unter +49&nbsp;221&nbsp;9988&nbsp;4400.<br/>
+    Wir bedanken uns herzlich für die Zusammenarbeit.
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="col">
+      <div class="h">Bankverbindung</div>
+      <div>Sparkasse KölnBonn</div>
+      <div>IBAN&nbsp; DE89&nbsp;3705&nbsp;0198&nbsp;0001&nbsp;4422&nbsp;87</div>
+      <div>BIC&nbsp;&nbsp;&nbsp; COLSDE33XXX</div>
+      <div>Kontoinhaberin&nbsp; Ria Sumeragi e.K.</div>
+    </div>
+    <div class="col">
+      <div class="h">Unternehmen</div>
+      <div>Ria Sumeragi e.K.</div>
+      <div>Färberstraße 14, 50678 Köln</div>
+      <div>Amtsgericht Köln · HRA 28 441</div>
+      <div>Inhaberin: Ria Sumeragi</div>
+    </div>
+    <div class="col">
+      <div class="h">Steuer</div>
+      <div class="row-kv"><span class="k">Steuer-Nr.</span><span>217/5841/0099</span></div>
+      <div class="row-kv"><span class="k">USt-IdNr.</span><span>DE 327 661 408</span></div>
+      <div class="row-kv"><span class="k">Gerichtsstand</span><span>Köln</span></div>
+      <div class="row-kv"><span class="k">Zahlungsziel</span><span>14 Tage netto</span></div>
+    </div>
+  </footer>
+
+  <div class="page-num">Seite 1 / 1 · Rechnung 2026-0418</div>
+</article>
+
+</body>
+</html>
